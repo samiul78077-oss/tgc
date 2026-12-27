@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 export async function createServerSupabase() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
   if (!url || !key) return null;
 
   const cookieStore = await cookies();
@@ -13,15 +14,20 @@ export async function createServerSupabase() {
       getAll() {
         return cookieStore.getAll();
       },
-    setAll(
-  cookiesToSet: {
-    name: string;
-    value: string;
-    options?: Parameters<typeof cookieStore.set>[2];
-  }[]
-) {
+
+      setAll(
+        cookiesToSet: {
+          name: string;
+          value: string;
+          options?: Parameters<typeof cookieStore.set>[2];
+        }[]
+      ) {
+        try {
+          cookiesToSet.forEach(({ name, value, options }) => {
+            cookieStore.set(name, value, options);
+          });
         } catch {
-          // Called from a Server Component; middleware/route handler handles refresh.
+          // Server Components cannot always set cookies.
         }
       },
     },
@@ -31,6 +37,6 @@ export async function createServerSupabase() {
 export function isSupabaseConfigured() {
   return Boolean(
     process.env.NEXT_PUBLIC_SUPABASE_URL &&
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
   );
 }
