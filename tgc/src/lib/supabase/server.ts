@@ -13,11 +13,13 @@ export async function createServerSupabase() {
       getAll() {
         return cookieStore.getAll();
       },
-      setAll(cookiesToSet) {
-        try {
-          cookiesToSet.forEach(({ name, value, options }) =>
-            cookieStore.set(name, value, options),
-          );
+    setAll(
+  cookiesToSet: {
+    name: string;
+    value: string;
+    options?: Parameters<typeof cookieStore.set>[2];
+  }[]
+) {
         } catch {
           // Called from a Server Component; middleware/route handler handles refresh.
         }
